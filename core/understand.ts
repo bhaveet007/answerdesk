@@ -28,7 +28,7 @@ const PERSON: [RegExp, string][] = [
   [/\b(journalist|newspaper|reporter|the press)\b/i, 'The letter mentions the press.'],
 ];
 
-const COUNTRIES = ['France', 'Germany', 'Ireland', 'Spain', 'Italy', 'Norway', 'Switzerland', 'Canada', 'Australia', 'United States', 'Netherlands'];
+const COUNTRIES = ['France', 'Germany', 'Ireland', 'Spain', 'Italy', 'Norway', 'Switzerland', 'Canada', 'Australia', 'United States', 'United Kingdom', 'Netherlands'];
 
 export function findOrderIds(text: string): string[] {
   return [...new Set((text.match(/\bKQ[- ]?\d{4}\b/gi) ?? []).map((s) => `KQ-${s.slice(-4)}`))];

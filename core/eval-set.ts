@@ -1,3 +1,5 @@
+import { localize } from './text.ts';
+
 /**
  * The labelled set. Written by hand in the way customers write, typos included.
  *
@@ -105,9 +107,9 @@ const next = (kind: EvalCase['kind'], question: string, lines: string[], says: s
   id: `Q${String(++n).padStart(2, '0')}`,
   split: n % 2 === 1 ? 'tuning' : 'held-out',
   kind,
-  question,
-  lines,
-  says,
+  question: localize(question),
+  lines: lines.map(localize),
+  says: says.map(localize),
 });
 
 export const EVAL_SET: EvalCase[] = [

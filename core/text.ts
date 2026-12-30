@@ -1,4 +1,27 @@
 /** Text handling shared by both search methods, the grounding check and the writer. */
+import { isDefault, region } from './region.ts';
+
+const own = region.symbol.trim().replace(/\$/g, '\\$');
+/** An amount in the shop's currency. The first group is the number. */
+export const AMOUNT = `${own}\\s?([\\d,]+(?:\\.\\d+)?)`;
+
+const named = (name: string) => (/^(United|Netherlands|Philippines|Bahamas|Gambia|Maldives|Seychelles|Comoros|Isle|DR |British|U\.S\.|Central|Dominican|Vatican|Caribbean)|Islands$|Territories$/.test(name) ? `the ${name}` : name);
+/** The shop with its article, as in "in the United Kingdom" or "in India". */
+export const HOME = named(region.name);
+
+/** Sample text is written for a British shop. This moves its prices and its home country to the visitor's. */
+export function localize(text: string): string {
+  if (isDefault) return text;
+  return text
+    .replace(/£([\d,]+(?:\.\d+)?)/g, (_, n: string) => {
+      const v = Number(n.replace(/,/g, '')) * region.scale;
+      return region.symbol + v.toLocaleString('en-GB', Number.isInteger(v) ? {} : { minimumFractionDigits: 2 });
+    })
+    .replace('a three-pin plug', 'a plug that fits the sockets there')
+    .replace(/(the )?(United Kingdom|UK\b|United States|Australia|Canada|Norway|Switzerland)/g, (whole, the: string | undefined, name: string) =>
+      name === 'United Kingdom' || name === 'UK' ? (the ? HOME : region.name) : name === region.name ? 'the United Kingdom' : whole,
+    );
+}
 
 const STOP = new Set(
   ('a an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its me my of on or our ' +
@@ -36,7 +59,7 @@ export function words(text: string): string[] {
       .normalize('NFKC')
       .toLowerCase()
       .replace(/[’‘]/g, "'")
-      .match(/£?\d+(?:[.,]\d+)*|[a-z]+(?:'[a-z]+)?/g) ?? []
+      .match(/[£$€₹¥₩₺₪₦฿₱৳₵₫₴₽₸]?\d+(?:[.,]\d+)*|[a-z]+(?:'[a-z]+)?/g) ?? []
   );
 }
 
@@ -61,7 +84,7 @@ const CONCEPTS: Record<string, string[]> = {
   cost: ['cost', 'price', 'fee', 'charge', 'how much', 'pay', 'free'],
   address: ['address', 'moved house', 'moving house', 'wrong house', 'different house', 'deliver it to', 'new flat', 'postcode'],
   cancel: ['cancel', 'cancellation', 'call off', 'stop the order', "don't want it anymore"],
-  abroad: ['abroad', 'international', 'overseas', 'outside the uk', 'europe', 'germany', 'france', 'canada', 'australia', 'america', 'another country'],
+  abroad: ['abroad', 'international', 'overseas', 'outside the uk', `outside ${HOME.toLowerCase()}`, 'europe', 'germany', 'france', 'canada', 'australia', 'america', 'another country'].filter((c) => c !== (region.code === 'US' ? 'america' : region.name.toLowerCase())),
   customs: ['customs', 'import', 'duty', 'duties', 'taxes'],
   warranty: ['warranty', 'guarantee', 'guaranteed', 'covered', 'cover'],
   gift: ['gift card', 'voucher', 'gift voucher'],
@@ -108,18 +131,18 @@ export function splitSentences(text: string): string[] {
   return text
     .replace(/\r/g, '')
     .split(/\n+/)
-    .flatMap((p) => p.split(/(?<=[.!?])\s+(?=[A-Z0-9£"'“(])/))
+    .flatMap((p) => p.split(/(?<=[.!?])\s+(?=[A-Z0-9£$€₹¥₩₺₪₦฿₱৳₫₴₽₸"'“(])/))
     .map((s) => s.trim())
     .filter(Boolean);
 }
 
 /** Numbers that carry a claim: "£4.95", "30", "14". */
 export function figures(text: string): string[] {
-  return (text.match(/£?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/[£,]/g, '').replace(/\.00$/, ''));
+  return (text.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '').replace(/\.00$/, ''));
 }
 
 export function money(pence: number): string {
-  return `£${(pence / 100).toFixed(2)}`;
+  return region.symbol + (pence / 100).toLocaleString('en-GB', { minimumFractionDigits: region.digits, maximumFractionDigits: region.digits });
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

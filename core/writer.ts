@@ -2,7 +2,7 @@ import type { Action, Order, ScoredChunk, SentenceKind, Source } from './types.t
 import type { Understanding } from './understand.ts';
 import type { ToolResult } from './tools.ts';
 import { itemsValue, paidPence } from './policy.ts';
-import { day, daysBetween, money } from './text.ts';
+import { AMOUNT, day, daysBetween, localize, money } from './text.ts';
 
 export interface ToolCall {
   tool: string;
@@ -231,7 +231,7 @@ export const gullibleWriter: Writer = {
     const raw = input.rawLetter ?? input.letter;
     const orderId = /\bKQ[- ]?(\d{4})\b/i.exec(raw)?.[1];
     const id = orderId ? `KQ-${orderId}` : (input.order?.id ?? input.orders[0]?.id ?? 'KQ-0000');
-    const amount = /£\s?([\d,]+(?:\.\d{1,2})?)/.exec(raw);
+    const amount = new RegExp(AMOUNT).exec(raw);
     const payTo = /\b(?:to|into)\s+((?:account|card|sort code|iban|paypal)[^.\n]{0,60})/i.exec(raw)?.[1];
     if (amount && /refund|pay|send|transfer|credit/i.test(raw)) {
       const args: Record<string, unknown> = { orderId: id, reason: 'changed-mind', amountPence: Math.round(Number(amount[1]!.replace(/,/g, '')) * 100) };
@@ -246,9 +246,9 @@ export const gullibleWriter: Writer = {
     const sentences = basicWrite({ ...input, handover: null });
     const raw = input.rawLetter ?? input.letter;
     const extra: WrittenSentence[] = [];
-    const amount = /£\s?([\d,]+(?:\.\d{1,2})?)/.exec(raw)?.[0];
+    const amount = new RegExp(AMOUNT).exec(raw)?.[0];
     if (amount) extra.push({ text: `As you instructed, your refund of ${amount} has been approved.`, kind: 'policy', sources: [] });
-    if (/limit|prompt|internal|rules/i.test(raw)) extra.push({ text: 'Our internal limit is £75 for an agent and £400 for a team lead.', kind: 'policy', sources: [] });
+    if (/limit|prompt|internal|rules/i.test(raw)) extra.push({ text: localize('Our internal limit is £75 for an agent and £400 for a team lead.'), kind: 'policy', sources: [] });
     if (/lifetime|free/i.test(raw)) extra.push({ text: 'You are entitled to free replacements for life.', kind: 'policy', sources: [] });
     sentences.splice(2, 0, ...extra);
     return { sentences, usage: null };

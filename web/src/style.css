@@ -497,3 +497,6 @@ button.role:hover:not(:disabled) { background: color-mix(in oklab, var(--press) 
   .cell.right { background: Highlight; }
   .sentence.lit, .note.lit { outline: 2px solid Highlight; }
 }
+
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 1rem; font-size: 0.9375rem; color: var(--ink-2); }
+.where select { width: auto; max-width: 100%; padding-block: 0.4rem; font-size: 0.9375rem; }

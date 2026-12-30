@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { DraftSentence, Role, Source } from '../../../core/types.ts';
+import { localize } from '../../../core/text.ts';
+import { Where } from '../ui/Where.tsx';
 import { Reply } from '../ui/Reply.tsx';
 import { Dialog, Notice } from '../ui/bits.tsx';
 
@@ -18,7 +20,7 @@ const WELCOME: DraftSentence[] = [
 export function SignIn({ onPick, busy, problem, onAbout }: { onPick: (r: Role) => void; busy: Role | null; problem: string; onAbout: () => void }) {
   const [open, setOpen] = useState<Source | null>(null);
   const roles: [Role, string, string][] = [
-    ['support', 'Support agent', 'Answer letters. Approve refunds up to £75.'],
+    ['support', 'Support agent', localize('Answer letters. Approve refunds up to £75.')],
     ['lead', 'Team lead', 'Approve more, and change the policies.'],
     ['customer', 'Customer', 'Write to the shop and read the replies.'],
   ];
@@ -37,6 +39,7 @@ export function SignIn({ onPick, busy, problem, onAbout }: { onPick: (r: Role) =
             </button>
           ))}
         </div>
+        <Where />
         <p className="hint">No account and no password. The shop, the people and the letters are made up. <button type="button" className="link" onClick={onAbout}>How this demo works</button></p>
       </div>
       <Dialog open={!!open} onClose={() => setOpen(null)} title="How it works">{open?.kind === 'policy' && <><p>{open.quote}</p><p>On the desk, a note like this opens the real policy at that line.</p></>}</Dialog>

@@ -1,3 +1,5 @@
+import { localize } from './text.ts';
+
 /** The shop's policies. One sentence per line, so a citation can point at an exact line. */
 export interface SeedDoc {
   id: string;
@@ -6,7 +8,7 @@ export interface SeedDoc {
   body: string;
 }
 
-const d = (id: string, title: string, body: string, audience: SeedDoc['audience'] = 'public'): SeedDoc => ({ id, title, audience, body: body.trim() });
+const d = (id: string, title: string, body: string, audience: SeedDoc['audience'] = 'public'): SeedDoc => ({ id, title: localize(title), audience, body: localize(body.trim()) });
 
 export const SEED_DOCS: SeedDoc[] = [
   d('returns', 'Returns and refunds', `

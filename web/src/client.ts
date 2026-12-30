@@ -3,6 +3,7 @@ import type { Actor, RetrievalConfig, Role } from '../../core/types.ts';
 import type { DeskEvent } from '../../core/desk.ts';
 import type { ApiResponse } from '../../core/api.ts';
 import type { FromHost, ToHost } from './backend/host.ts';
+import { workerName } from '../../core/region.ts';
 
 export class ApiError extends Error {
   status: number;
@@ -51,12 +52,12 @@ function workerSend(): Send {
     waiting.clear();
   };
   if (typeof SharedWorker !== 'undefined') {
-    const w = new SharedWorker(new URL('./backend/shared.worker.ts', import.meta.url), { type: 'module', name: 'answerdesk' });
+    const w = new SharedWorker(new URL('./backend/shared.worker.ts', import.meta.url), { type: 'module', name: workerName('answerdesk') });
     w.onerror = failed;
     w.port.onmessage = receive;
     post = (m) => w.port.postMessage(m);
   } else {
-    const w = new Worker(new URL('./backend/solo.worker.ts', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL('./backend/solo.worker.ts', import.meta.url), { type: 'module', name: workerName('answerdesk') });
     w.onerror = failed;
     w.onmessage = receive;
     post = (m) => w.postMessage(m);

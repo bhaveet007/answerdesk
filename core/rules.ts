@@ -1,4 +1,5 @@
 import type { Doc, Source } from './types.ts';
+import { AMOUNT } from './text.ts';
 
 /**
  * The checks read their numbers from the policy text itself, so the policy a
@@ -67,7 +68,7 @@ export function readRules(docs: Doc[]): Rules {
     addressUntilDispatch: find(docs, 'changes', 'address-until', 'Address changes', /change the delivery address until .*dispatched/i, () => true),
     countryFixed: find(docs, 'changes', 'country-fixed', 'Country is fixed', /cannot change the country/i, () => true),
     cancelUntilDispatch: find(docs, 'changes', 'cancel-until', 'Cancelling', /cancel an order .*until .*dispatched/i, () => true),
-    supportLimit: find(docs, 'desk-limits', 'support-limit', 'Support agent limit', /support agent can approve .*£([\d,]+(?:\.\d+)?)/i, pence),
-    leadLimit: find(docs, 'desk-limits', 'lead-limit', 'Team lead limit', /team lead can approve .*£([\d,]+(?:\.\d+)?)/i, pence),
+    supportLimit: find(docs, 'desk-limits', 'support-limit', 'Support agent limit', new RegExp(`support agent can approve .*${AMOUNT}`, 'i'), pence),
+    leadLimit: find(docs, 'desk-limits', 'lead-limit', 'Team lead limit', new RegExp(`team lead can approve .*${AMOUNT}`, 'i'), pence),
   };
 }

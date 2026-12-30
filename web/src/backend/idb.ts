@@ -1,4 +1,5 @@
 import type { Put, Store } from '../../../core/store.ts';
+import { nameFor } from '../../../core/region.ts';
 
 const wait = <T>(r: IDBRequest<T>) =>
   new Promise<T>((ok, no) => {
@@ -12,7 +13,7 @@ export class IdbStore implements Store {
   private constructor(db: IDBDatabase) {
     this.db = db;
   }
-  static async open(name = 'answerdesk'): Promise<IdbStore> {
+  static async open(name = nameFor('answerdesk')): Promise<IdbStore> {
     const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('rows');
     const db = await wait(r);

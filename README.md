@@ -43,6 +43,12 @@ The server version runs the same `core/` in Node with SQLite, HTTP, server-sent 
                                 IndexedDB  or  SQLite (core/store.ts)
 ```
 
+## Prices and places
+
+The browser demo starts in the visitor's own country and currency, out of 244 countries and territories. It reads the browser's time zone, then its language, so it needs no permission and sends nothing to a lookup service. The sign-in page has a list to pick another country. The policies, prices, refund limits and letters are all written in that currency, so the agent's rules work the same everywhere.
+
+Amounts are sample prices rounded to a sensible size for each currency, not live exchange rates. The table is in `core/region.ts`.
+
 ## Run it
 
 Needs Node 24 or later (developed on 26).

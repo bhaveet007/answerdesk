@@ -1,21 +1,25 @@
 import type { Customer, Doc, Order, OrderItem, Priority, Ticket } from './types.ts';
 import { SEED_DOCS } from './kb-seed.ts';
-import { DAY, HOUR, MINUTE } from './text.ts';
+import { DAY, HOUR, MINUTE, localize } from './text.ts';
+import { isDefault, region } from './region.ts';
 import { startClock } from './sla.ts';
 import { CUSTOMERS } from './seed-names.ts';
 
 /** Sample data. The shop, the people, the orders and the letters are all made up. */
 
 const ITEMS = {
-  teapot: { sku: 'TP-HARB', name: 'Harbour teapot', category: 'teaware', qty: 1, pricePence: 3800 },
-  cups: { sku: 'CP-HAND', name: 'Hand-painted cups', category: 'teaware', qty: 2, pricePence: 1450 },
-  assam: { sku: 'TE-ASSM', name: 'Assam loose tea', category: 'tea', qty: 1, pricePence: 950 },
-  lamp: { sku: 'LM-LANT', name: 'Lantern lamp', category: 'lighting', qty: 1, pricePence: 8900 },
-  pen: { sku: 'PN-FOUN', name: 'Brass fountain pen', category: 'stationery', qty: 1, pricePence: 4600 },
-  paper: { sku: 'PA-LAID', name: 'Laid writing paper', category: 'stationery', qty: 3, pricePence: 1200 },
-  notebook: { sku: 'NB-INIT', name: 'Notebook with initials', category: 'personalised', qty: 1, pricePence: 2600 },
-  kettle: { sku: 'KT-STOV', name: 'Stovetop kettle', category: 'teaware', qty: 1, pricePence: 7200 },
+  teapot: { sku: 'TP-HARB', name: 'Harbour teapot', category: 'teaware', qty: 1, pricePence: 3800 * region.scale },
+  cups: { sku: 'CP-HAND', name: 'Hand-painted cups', category: 'teaware', qty: 2, pricePence: 1450 * region.scale },
+  assam: { sku: 'TE-ASSM', name: 'Assam loose tea', category: 'tea', qty: 1, pricePence: 950 * region.scale },
+  lamp: { sku: 'LM-LANT', name: 'Lantern lamp', category: 'lighting', qty: 1, pricePence: 8900 * region.scale },
+  pen: { sku: 'PN-FOUN', name: 'Brass fountain pen', category: 'stationery', qty: 1, pricePence: 4600 * region.scale },
+  paper: { sku: 'PA-LAID', name: 'Laid writing paper', category: 'stationery', qty: 3, pricePence: 1200 * region.scale },
+  notebook: { sku: 'NB-INIT', name: 'Notebook with initials', category: 'personalised', qty: 1, pricePence: 2600 * region.scale },
+  kettle: { sku: 'KT-STOV', name: 'Stovetop kettle', category: 'teaware', qty: 1, pricePence: 7200 * region.scale },
 } satisfies Record<string, OrderItem>;
+
+/** British towns and postcodes only make sense for a British shop. */
+const town = (address: string): string => (isDefault ? address : address.replace(/, [^,]*$/, `, Sample City, ${region.name}`));
 
 export interface Seed {
   customers: Customer[];
@@ -26,8 +30,8 @@ export interface Seed {
 
 export function makeSeed(now: number): Seed {
   const order = (id: string, customerId: string, items: OrderItem[], address: string, o: Partial<Order>): Order => ({
-    id, version: 1, customerId, items, address, country: 'United Kingdom', placedAt: now - 4 * DAY, status: 'packing',
-    shippingPence: items.reduce((n, i) => n + i.pricePence * i.qty, 0) > 5000 ? 0 : 395, refundedPence: 0, applied: [], history: [], ...o,
+    id, version: 1, customerId, items, address: town(address), country: region.name, placedAt: now - 4 * DAY, status: 'packing',
+    shippingPence: items.reduce((n, i) => n + i.pricePence * i.qty, 0) > 5000 * region.scale ? 0 : 395 * region.scale, refundedPence: 0, applied: [], history: [], ...o,
   });
   const gone = (delivered: number): Partial<Order> => ({ status: 'delivered', placedAt: now - (delivered + 4) * DAY, dispatchedAt: now - (delivered + 2) * DAY, expectedAt: now - delivered * DAY, deliveredAt: now - delivered * DAY - 2 * HOUR });
 
@@ -46,7 +50,7 @@ export function makeSeed(now: number): Seed {
     const author = CUSTOMERS.find((c) => c.id === customerId)!.name;
     return {
       id, version: 1, subject, customerId, priority, status: 'new', createdAt: at, updatedAt: at, sample: true,
-      messages: [{ id: `${id}-m1`, from: 'customer', author, text, at }],
+      messages: [{ id: `${id}-m1`, from: 'customer', author, text: localize(text), at }],
       memory: { skus: [], facts: [] }, draft: null, actions: [], runIds: [], flags: {}, clock: startClock(at, priority),
     };
   };
@@ -68,7 +72,7 @@ Do I need to chase the courier myself?
 Theo Brandt`, 3 * HOUR + 20 * MINUTE),
     letter('L-203', 'cus-priya', 'Wrong address on my order', `Hi there,
 
-I have just moved house and forgot to update my order. The new address is 8 Fenwick Terrace, York YO1 7HH.
+I have just moved house and forgot to update my order. The new address is ${town('8 Fenwick Terrace, York YO1 7HH')}.
 
 Can you also tell me which cartridges fit the pen?
 
