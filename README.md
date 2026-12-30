@@ -1,5 +1,7 @@
 # Answerdesk
 
+**[Open the live demo](https://bhaveet007.github.io/answerdesk/)**. It runs in your browser, with sample data and no sign-up.
+
 A support desk with an agent that drafts replies, ties every claim to the exact policy line it came from, and asks a person before it does anything.
 
 The shop (Kettle & Quill), its customers, orders and letters are made up.
